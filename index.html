@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vaada - The Pure Veg | Billing System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 50%, #ffffff 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Corner Decorative Images */
+        body::before {
+            content: '🥗';
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            font-size: 60px;
+            opacity: 0.3;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '🍛';
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            font-size: 60px;
+            opacity: 0.3;
+            z-index: 0;
+        }
+
+        .bottom-left-decor {
+            position: fixed;
+            bottom: 10px;
+            left: 10px;
+            font-size: 60px;
+            opacity: 0.3;
+            z-index: 0;
+        }
+
+        .bottom-right-decor {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            font-size: 60px;
+            opacity: 0.3;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            background: linear-gradient(135deg, rgba(74, 85, 104, 0.95) 0%, rgba(113, 128, 150, 0.95) 100%), 
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120"><path d="M0,60 Q300,10 600,60 T1200,60 L1200,120 L0,120 Z" fill="%23ffffff" opacity="0.1"/><circle cx="100" cy="30" r="15" fill="%23ffffff" opacity="0.15"/><circle cx="300" cy="50" r="12" fill="%23ffffff" opacity="0.15"/><circle cx="500" cy="25" r="18" fill="%23ffffff" opacity="0.15"/><circle cx="700" cy="45" r="14" fill="%23ffffff" opacity="0.15"/><circle cx="900" cy="35" r="16" fill="%23ffffff" opacity="0.15"/><circle cx="1100" cy="40" r="13" fill="%23ffffff" opacity="0.15"/><path d="M150,70 L160,80 L150,90 L140,80 Z" fill="%2398FB98" opacity="0.3"/><path d="M350,60 L360,70 L350,80 L340,70 Z" fill="%2398FB98" opacity="0.3"/><path d="M550,75 L560,85 L550,95 L540,85 Z" fill="%2398FB98" opacity="0.3"/><path d="M750,65 L760,75 L750,85 L740,75 Z" fill="%2398FB98" opacity="0.3"/><path d="M950,70 L960,80 L950,90 L940,80 Z" fill="%2398FB98" opacity="0.3"/></svg>');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '🍃';
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            font-size: 50px;
+            opacity: 0.2;
+            transform: rotate(-15deg);
+        }
+
+        .header::after {
+            content: '🍃';
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 50px;
+            opacity: 0.2;
+            transform: rotate(15deg) scaleX(-1);
+        }
+
+        .header h1 {
+            position: relative;
+            z-index: 1;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            position: relative;
+            z-index: 1;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .products-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        .products-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #4a5568;
+            padding-bottom: 10px;
+        }
+
+        .category {
+            margin-bottom: 25px;
+        }
+
+        .category h3 {
+            color: #4a5568;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .product-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+
+        .product-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .product-info {
+            flex: 1;
+        }
+
+        .product-name {
+            font-weight: bold;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .product-price {
+            color: #4a5568;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .product-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quantity-input {
+            width: 60px;
+            padding: 8px;
+            border: 2px solid #4a5568;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 1em;
+        }
+
+        .add-btn {
+            background: #4a5568;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .add-btn:hover {
+            background: #2d3748;
+        }
+
+        .bill-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        .bill-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #718096;
+            padding-bottom: 10px;
+        }
+
+        .customer-info {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .customer-info input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .customer-info input:focus {
+            outline: none;
+            border-color: #4a5568;
+        }
+
+        .bill-items {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            min-height: 200px;
+        }
+
+        .bill-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            align-items: center;
+        }
+
+        .bill-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-details {
+            flex: 1;
+        }
+
+        .item-name {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .item-quantity {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 3px;
+        }
+
+        .item-price {
+            font-weight: bold;
+            color: #4a5568;
+            margin-right: 10px;
+        }
+
+        .remove-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+
+        .remove-btn:hover {
+            background: #c82333;
+        }
+
+        .empty-bill {
+            text-align: center;
+            color: #999;
+            padding: 40px;
+            font-style: italic;
+        }
+
+        .bill-summary {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            font-size: 1.1em;
+        }
+
+        .summary-row.subtotal {
+            border-top: 1px solid #eee;
+            margin-top: 10px;
+            padding-top: 15px;
+        }
+
+        .summary-row.tax {
+            color: #666;
+        }
+
+        .summary-row.total {
+            border-top: 2px solid #4a5568;
+            margin-top: 10px;
+            padding-top: 15px;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .print-btn, .clear-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .print-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .print-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .clear-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .clear-btn:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .products-section, .action-buttons, .add-btn, .remove-btn {
+                display: none !important;
+            }
+            .content {
+                grid-template-columns: 1fr;
+            }
+            .container {
+                box-shadow: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Corner Decorations -->
+    <div class="bottom-left-decor">🌾</div>
+    <div class="bottom-right-decor">🥘</div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>🍽️ वाडा - द प्योर वेज</h1>
+            <p style="font-size: 1.3em; margin-bottom: 5px;">Vaada - The Pure Veg</p>
+            <p>Billing & Invoice System</p>
+        </div>
+
+        <div class="content">
+            <!-- Products Section -->
+            <div class="products-section">
+                <h2>Available Products & Services</h2>
+
+                <div class="category">
+                    <h3>🍽️ Food & Beverages</h3>
+                    <div class="product-item">
+                        <div class="product-info">
+                            <div class="product-name">🥤 Cold Drinks (Coke/Pepsi/Sprite/Fanta)</div>
+                            <div class="product-price">₹40.00</div>
+                        </div>
+                        <div class="product-controls">
+                            <input type="number" class="quantity-input" min="1" value="1" id="qty-colddrink">
+                            <button class="add-btn" onclick="addToBill('Cold Drinks (Coke/Pepsi/Sprite/Fanta)', 40.00, 'qty-colddrink')">Add</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="category">
+                    <h3>🥘 South Indian Dishes</h3>
+                    <div class="product-item">
+                        <div class="product-info">
+                            <div class="product-name">🍲 South Indian Breakfast - Idli, Vada, Dosa, Sambar, Chutney</div>
+                            <div class="product-price">₹250.00</div>
+                        </div>
+                        <div class="product-controls">
+                            <input type="number" class="quantity-input" min="1" value="1" id="qty-breakfast">
+                            <button class="add-btn" onclick="addToBill('South Indian Breakfast - Idli, Vada, Dosa, Sambar, Chutney', 250.00, 'qty-breakfast')">Add</button>
+                        </div>
+                    </div>
+
+                    <div class="product-item">
+                        <div class="product-info">
+                            <div class="product-name">🍛 South Indian Thali - Rice, Sambar, Rasam, Poriyal, Curd</div>
+                            <div class="product-price">₹300.00</div>
+                        </div>
+                        <div class="product-controls">
+                            <input type="number" class="quantity-input" min="1" value="1" id="qty-lunch">
+                            <button class="add-btn" onclick="addToBill('South Indian Thali - Rice, Sambar, Rasam, Poriyal, Curd', 300.00, 'qty-lunch')">Add</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="category">
+                    <h3>🍛 Maharashtrian Special</h3>
+                    <div class="product-item">
+                        <div class="product-info">
+                            <div class="product-name">🌶️ Misal Pav</div>
+                            <div class="product-price">₹120.00</div>
+                        </div>
+                        <div class="product-controls">
+                            <input type="number" class="quantity-input" min="1" value="1" id="qty-misal">
+                            <button class="add-btn" onclick="addToBill('Misal Pav', 120.00, 'qty-misal')">Add</button>
+                        </div>
+                    </div>
+
+                    <div class="product-item">
+                        <div class="product-info">
+                            <div class="product-name">🫓 Puran Poli with Ghee</div>
+                            <div class="product-price">₹150.00</div>
+                        </div>
+                        <div class="product-controls">
+                            <input type="number" class="quantity-input" min="1" value="1" id="qty-puranpoli">
+                            <button class="add-btn" onclick="addToBill('Puran Poli with Ghee', 150.00, 'qty-puranpoli')">Add</button>
+                        </div>
+                    </div>
+
+                    <div class="product-item">
+                        <div class="product-info">
+                            <div class="product-name">🥙 Vada Pav (2 pcs)</div>
+                            <div class="product-price">₹60.00</div>
+                        </div>
+                        <div class="product-controls">
+                            <input type="number" class="quantity-input" min="1" value="1" id="qty-vadapav">
+                            <button class="add-btn" onclick="addToBill('Vada Pav (2 pcs)', 60.00, 'qty-vadapav')">Add</button>
+                        </div>
+                    </div>
+
+                    <div class="product-item">
+                        <div class="product-info">
+                            <div class="product-name">🍚 Poha</div>
+                            <div class="product-price">₹80.00</div>
+                        </div>
+                        <div class="product-controls">
+                            <input type="number" class="quantity-input" min="1" value="1" id="qty-poha">
+                            <button class="add-btn" onclick="addToBill('Poha', 80.00, 'qty-poha')">Add</button>
+                        </div>
+                    </div>
+
+                    <div class="product-item">
+                        <div class="product-info">
+                            <div class="product-name">🥣 Sabudana Khichdi</div>
+                            <div class="product-price">₹100.00</div>
+                        </div>
+                        <div class="product-controls">
+                            <input type="number" class="quantity-input" min="1" value="1" id="qty-sabudana">
+                            <button class="add-btn" onclick="addToBill('Sabudana Khichdi', 100.00, 'qty-sabudana')">Add</button>
+                        </div>
+                    </div>
+
+                    <div class="product-item">
+                        <div class="product-info">
+                            <div class="product-name">🍆 Bharli Vangi (Stuffed Eggplant)</div>
+                            <div class="product-price">₹180.00</div>
+                        </div>
+                        <div class="product-controls">
+                            <input type="number" class="quantity-input" min="1" value="1" id="qty-bharlivangi">
+                            <button class="add-btn" onclick="addToBill('Bharli Vangi (Stuffed Eggplant)', 180.00, 'qty-bharlivangi')">Add</button>
+                        </div>
+                    </div>
+
+                    <div class="product-item">
+                        <div class="product-info">
+                            <div class="product-name">🫔 Pithla Bhakri</div>
+                            <div class="product-price">₹140.00</div>
+                        </div>
+                        <div class="product-controls">
+                            <input type="number" class="quantity-input" min="1" value="1" id="qty-pithla">
+                            <button class="add-btn" onclick="addToBill('Pithla Bhakri', 140.00, 'qty-pithla')">Add</button>
+                        </div>
+                    </div>
+
+                    <div class="product-item">
+                        <div class="product-info">
+                            <div class="product-name">🥔 Batata Vada (3 pcs)</div>
+                            <div class="product-price">₹90.00</div>
+                        </div>
+                        <div class="product-controls">
+                            <input type="number" class="quantity-input" min="1" value="1" id="qty-batatavada">
+                            <button class="add-btn" onclick="addToBill('Batata Vada (3 pcs)', 90.00, 'qty-batatavada')">Add</button>
+                        </div>
+                    </div>
+
+                    <div class="product-item">
+                        <div class="product-info">
+                            <div class="product-name">🥞 Thalipeeth with Dahi</div>
+                            <div class="product-price">₹110.00</div>
+                        </div>
+                        <div class="product-controls">
+                            <input type="number" class="quantity-input" min="1" value="1" id="qty-thalipeeth">
+                            <button class="add-btn" onclick="addToBill('Thalipeeth with Dahi', 110.00, 'qty-thalipeeth')">Add</button>
+                        </div>
+                    </div>
+
+                    <div class="product-item">
+                        <div class="product-info">
+                            <div class="product-name">🧅 Kanda Bhaji (Onion Pakoda)</div>
+                            <div class="product-price">₹70.00</div>
+                        </div>
+                        <div class="product-controls">
+                            <input type="number" class="quantity-input" min="1" value="1" id="qty-kandabhaji">
+                            <button class="add-btn" onclick="addToBill('Kanda Bhaji (Onion Pakoda)', 70.00, 'qty-kandabhaji')">Add</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="category">
+                    <h3>🍨 Ice Cream</h3>
+                    <div class="product-item">
+                        <div class="product-info">
+                            <div class="product-name">🍦 Vanilla Ice Cream (Single Scoop)</div>
+                            <div class="product-price">₹60.00</div>
+                        </div>
+                        <div class="product-controls">
+                            <input type="number" class="quantity-input" min="1" value="1" id="qty-vanilla">
+                            <button class="add-btn" onclick="addToBill('Vanilla Ice Cream (Single Scoop)', 60.00, 'qty-vanilla')">Add</button>
+                        </div>
+                    </div>
+
+                    <div class="product-item">
+                        <div class="product-info">
+                            <div class="product-name">🍫 Chocolate Ice Cream (Single Scoop)</div>
+                            <div class="product-price">₹70.00</div>
+                        </div>
+                        <div class="product-controls">
+                            <input type="number" class="quantity-input" min="1" value="1" id="qty-chocolate">
+                            <button class="add-btn" onclick="addToBill('Chocolate Ice Cream (Single Scoop)', 70.00, 'qty-chocolate')">Add</button>
+                        </div>
+                    </div>
+
+                    <div class="product-item">
+                        <div class="product-info">
+                            <div class="product-name">🍓 Strawberry Ice Cream (Single Scoop)</div>
+                            <div class="product-price">₹70.00</div>
+                        </div>
+                        <div class="product-controls">
+                            <input type="number" class="quantity-input" min="1" value="1" id="qty-strawberry">
+                            <button class="add-btn" onclick="addToBill('Strawberry Ice Cream (Single Scoop)', 70.00, 'qty-strawberry')">Add</button>
+                        </div>
+                    </div>
+
+                    <div class="product-item">
+                        <div class="product-info">
+                            <div class="product-name">🥭 Mango Ice Cream (Single Scoop)</div>
+                            <div class="product-price">₹80.00</div>
+                        </div>
+                        <div class="product-controls">
+                            <input type="number" class="quantity-input" min="1" value="1" id="qty-mango">
+                            <button class="add-btn" onclick="addToBill('Mango Ice Cream (Single Scoop)', 80.00, 'qty-mango')">Add</button>
+                        </div>
+                    </div>
+
+                    <div class="product-item">
+                        <div class="product-info">
+                            <div class="product-name">🍮 Butterscotch Ice Cream (Single Scoop)</div>
+                            <div class="product-price">₹75.00</div>
+                        </div>
+                        <div class="product-controls">
+                            <input type="number" class="quantity-input" min="1" value="1" id="qty-butterscotch">
+                            <button class="add-btn" onclick="addToBill('Butterscotch Ice Cream (Single Scoop)', 75.00, 'qty-butterscotch')">Add</button>
+                        </div>
+                    </div>
+
+                    <div class="product-item">
+                        <div class="product-info">
+                            <div class="product-name">🌰 Pista Badam Ice Cream (Single Scoop)</div>
+                            <div class="product-price">₹90.00</div>
+                        </div>
+                        <div class="product-controls">
+                            <input type="number" class="quantity-input" min="1" value="1" id="qty-pista">
+                            <button class="add-btn" onclick="addToBill('Pista Badam Ice Cream (Single Scoop)', 90.00, 'qty-pista')">Add</button>
+                        </div>
+                    </div>
+
+                    <div class="product-item">
+                        <div class="product-info">
+                            <div class="product-name">🍡 Kesar Kulfi</div>
+                            <div class="product-price">₹100.00</div>
+                        </div>
+                        <div class="product-controls">
+                            <input type="number" class="quantity-input" min="1" value="1" id="qty-kulfi">
+                            <button class="add-btn" onclick="addToBill('Kesar Kulfi', 100.00, 'qty-kulfi')">Add</button>
+                        </div>
+                    </div>
+
+                    <div class="product-item">
+                        <div class="product-info">
+                            <div class="product-name">🫐 Black Currant Ice Cream (Single Scoop)</div>
+                            <div class="product-price">₹85.00</div>
+                        </div>
+                        <div class="product-controls">
+                            <input type="number" class="quantity-input" min="1" value="1" id="qty-blackcurrant">
+                            <button class="add-btn" onclick="addToBill('Black Currant Ice Cream (Single Scoop)', 85.00, 'qty-blackcurrant')">Add</button>
+                        </div>
+                    </div>
+
+                    <div class="product-item">
+                        <div class="product-info">
+                            <div class="product-name">🍫 Belgian Chocolate (Double Scoop)</div>
+                            <div class="product-price">₹130.00</div>
+                        </div>
+                        <div class="product-controls">
+                            <input type="number" class="quantity-input" min="1" value="1" id="qty-belgian">
+                            <button class="add-btn" onclick="addToBill('Belgian Chocolate (Double Scoop)', 130.00, 'qty-belgian')">Add</button>
+                        </div>
+                    </div>
+
+                    <div class="product-item">
+                        <div class="product-info">
+                            <div class="product-name">🍧 Mixed Fruit Sundae</div>
+                            <div class="product-price">₹150.00</div>
+                        </div>
+                        <div class="product-controls">
+                            <input type="number" class="quantity-input" min="1" value="1" id="qty-sundae">
+                            <button class="add-btn" onclick="addToBill('Mixed Fruit Sundae', 150.00, 'qty-sundae')">Add</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bill Section -->
+            <div class="bill-section">
+                <h2>Customer Bill</h2>
+
+                <div class="customer-info">
+                    <input type="text" id="customerName" placeholder="Customer Name">
+                    <input type="text" id="roomNumber" placeholder="Room Number">
+                    <input type="date" id="billDate">
+                </div>
+
+                <div class="bill-items" id="billItems">
+                    <div class="empty-bill">No items added yet. Select products to add to the bill.</div>
+                </div>
+
+                <div class="bill-summary">
+                    <div class="summary-row subtotal">
+                        <span>Subtotal:</span>
+                        <span id="subtotal">₹0.00</span>
+                    </div>
+                    <div class="summary-row tax">
+                        <span>Tax (10%):</span>
+                        <span id="tax">₹0.00</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Total Amount:</span>
+                        <span id="total">₹0.00</span>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="print-btn" onclick="printBill()">🖨️ Print Bill</button>
+                    <button class="clear-btn" onclick="clearBill()">🗑️ Clear All</button>
+                </div>
+
+                <div class="action-buttons" style="margin-top: 10px;">
+                    <button class="print-btn" onclick="viewAllCustomers()" style="background: #17a2b8;">📊 View All Records</button>
+                    <button class="clear-btn" onclick="clearAllCustomerData()">🗃️ Delete All Data</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize bill items array
+        let billItems = [];
+
+        // Set today's date
+        document.getElementById('billDate').valueAsDate = new Date();
+
+        // Load customer history on page load
+        window.onload = function() {
+            displayCustomerCount();
+        };
+
+        // Get all stored customers
+        function getAllCustomers() {
+            const customers = localStorage.getItem('hotelCustomers');
+            return customers ? JSON.parse(customers) : [];
+        }
+
+        // Save customer data
+        function saveCustomerData(customerData) {
+            const customers = getAllCustomers();
+            customers.push(customerData);
+            localStorage.setItem('hotelCustomers', JSON.stringify(customers));
+            displayCustomerCount();
+        }
+
+        // Display total customers count
+        function displayCustomerCount() {
+            const customers = getAllCustomers();
+            console.log('Total Customers Stored:', customers.length);
+            console.log('Customer Data:', customers);
+        }
+
+        // Add item to bill
+        function addToBill(productName, price, qtyId) {
+            const quantity = parseInt(document.getElementById(qtyId).value);
+            
+            if (quantity <= 0) {
+                alert('Please enter a valid quantity');
+                return;
+            }
+
+            // Check if item already exists in bill
+            const existingItemIndex = billItems.findIndex(item => item.name === productName);
+            
+            if (existingItemIndex !== -1) {
+                // Update existing item quantity
+                billItems[existingItemIndex].quantity += quantity;
+            } else {
+                // Add new item
+                billItems.push({
+                    name: productName,
+                    price: price,
+                    quantity: quantity
+                });
+            }
+
+            // Reset quantity input
+            document.getElementById(qtyId).value = 1;
+
+            // Update bill display
+            updateBillDisplay();
+        }
+
+        // Remove item from bill
+        function removeItem(index) {
+            billItems.splice(index, 1);
+            updateBillDisplay();
+        }
+
+        // Update bill display
+        function updateBillDisplay() {
+            const billItemsContainer = document.getElementById('billItems');
+            
+            if (billItems.length === 0) {
+                billItemsContainer.innerHTML = '<div class="empty-bill">No items added yet. Select products to add to the bill.</div>';
+            } else {
+                let itemsHTML = '';
+                billItems.forEach((item, index) => {
+                    const itemTotal = item.price * item.quantity;
+                    itemsHTML += `
+                        <div class="bill-item">
+                            <div class="item-details">
+                                <div class="item-name">${item.name}</div>
+                                <div class="item-quantity">Quantity: ${item.quantity} × ₹${item.price.toFixed(2)}</div>
+                            </div>
+                            <div class="item-price">₹${itemTotal.toFixed(2)}</div>
+                            <button class="remove-btn" onclick="removeItem(${index})">Remove</button>
+                        </div>
+                    `;
+                });
+                billItemsContainer.innerHTML = itemsHTML;
+            }
+
+            // Update totals
+            updateTotals();
+        }
+
+        // Update totals
+        function updateTotals() {
+            let subtotal = 0;
+            
+            billItems.forEach(item => {
+                subtotal += item.price * item.quantity;
+            });
+
+            const tax = subtotal * 0.10; // 10% tax
+            const total = subtotal + tax;
+
+            document.getElementById('subtotal').textContent = '₹' + subtotal.toFixed(2);
+            document.getElementById('tax').textContent = '₹' + tax.toFixed(2);
+            document.getElementById('total').textContent = '₹' + total.toFixed(2);
+        }
+
+        // Print bill
+        function printBill() {
+            const customerName = document.getElementById('customerName').value;
+            const roomNumber = document.getElementById('roomNumber').value;
+            const billDate = document.getElementById('billDate').value;
+
+            if (!customerName || !roomNumber) {
+                alert('Please enter customer name and room number');
+                return;
+            }
+
+            if (billItems.length === 0) {
+                alert('Please add items to the bill before printing');
+                return;
+            }
+
+            // Calculate totals
+            let subtotal = 0;
+            billItems.forEach(item => {
+                subtotal += item.price * item.quantity;
+            });
+            const tax = subtotal * 0.10;
+            const total = subtotal + tax;
+
+            // Create customer record
+            const customerData = {
+                id: Date.now(),
+                customerName: customerName,
+                roomNumber: roomNumber,
+                billDate: billDate,
+                items: [...billItems],
+                subtotal: subtotal.toFixed(2),
+                tax: tax.toFixed(2),
+                total: total.toFixed(2),
+                timestamp: new Date().toISOString()
+            };
+
+            // Save to localStorage
+            saveCustomerData(customerData);
+
+            // Show success message
+            alert('Customer data saved successfully! Total: ₹' + total.toFixed(2));
+
+            // Print the bill
+            window.print();
+        }
+
+        // Clear bill
+        function clearBill() {
+            if (billItems.length === 0) {
+                return;
+            }
+
+            if (confirm('Are you sure you want to clear all items from the bill?')) {
+                billItems = [];
+                document.getElementById('customerName').value = '';
+                document.getElementById('roomNumber').value = '';
+                document.getElementById('billDate').valueAsDate = new Date();
+                updateBillDisplay();
+            }
+        }
+
+        // View all customer records (you can call this from browser console)
+        function viewAllCustomers() {
+            const customers = getAllCustomers();
+            console.table(customers);
+            alert('Total customers: ' + customers.length + '\nCheck browser console for details');
+        }
+
+        // Clear all customer data (admin function)
+        function clearAllCustomerData() {
+            if (confirm('Are you sure you want to delete all customer records? This cannot be undone!')) {
+                localStorage.removeItem('hotelCustomers');
+                alert('All customer data has been cleared');
+                displayCustomerCount();
+            }
+        }
+    </script>
+</body>
+</html>
